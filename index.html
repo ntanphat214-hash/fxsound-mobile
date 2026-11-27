@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<title>FXSound Mobile</title>
+<style>
+:root{--bg:#171717;--panel:#101010;--pink:#ff315b;--muted:#a8a8a8;--line:#49202a}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:var(--bg);color:#eee;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+.app{height:100dvh;display:flex;flex-direction:column;padding:0 10px 10px;gap:10px}
+header{height:46px;min-height:46px;display:flex;align-items:center;border-bottom:1px solid #252525;gap:12px}
+.brand{font-size:20px;font-weight:700;color:var(--pink);letter-spacing:-.5px}.hamb{font-size:23px;color:#bbb}
+.right{margin-left:auto;display:flex;gap:20px;color:var(--pink);font-size:23px;align-items:center}
+.selects{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:6px 10px 0}
+select{width:100%;background:#050505;color:#ccc;border:0;border-radius:8px;padding:12px 14px;font-size:13px;min-width:0}
+.wave{height:120px;min-height:70px;background:var(--panel);border-radius:9px;display:flex;align-items:center;padding:0 26px;overflow:hidden}
+.bars{height:55px;width:100%;display:flex;align-items:center;justify-content:space-between;gap:3px}
+.bar{width:3px;min-width:2px;background:var(--pink);height:3px;opacity:.95;animation:pulse 1.4s ease-in-out infinite alternate}
+.bar:nth-child(5n){animation-delay:.2s}.bar:nth-child(7n){animation-delay:.5s}.bar:nth-child(3n){animation-delay:.8s}
+@keyframes pulse{from{transform:scaleY(.6)}to{transform:scaleY(1.2)}}
+.main{display:grid;grid-template-columns:168px 1fr;gap:16px;min-height:0;flex:1}
+.effects{background:var(--panel);border-radius:9px;padding:12px 16px;display:flex;flex-direction:column;justify-content:space-around;min-height:0}
+.effect label{font-size:11px;color:#aaa;display:block;margin-bottom:5px}
+input[type=range]{width:100%;accent-color:var(--pink);height:16px;margin:0}
+.eq{background:var(--panel);border-radius:9px;position:relative;min-width:0;min-height:0;padding:12px 18px 8px}
+svg{width:100%;height:100%;display:block;overflow:visible;touch-action:none}
+.gridline{stroke:#56232d;stroke-width:1;stroke-dasharray:4 5}
+.curve{fill:none;stroke:var(--pink);stroke-width:2}
+.fill{fill:url(#shade);opacity:.65}
+.dot{fill:#111;stroke:var(--pink);stroke-width:4}
+.bandlabel{fill:#aaa;font-size:9px;text-anchor:middle}
+.db{fill:#aaa;font-size:9px;text-anchor:middle}
+.toolbar{position:absolute;top:10px;right:14px;display:flex;gap:8px}
+button{background:#222;border:1px solid #393939;color:#ddd;border-radius:6px;padding:7px 10px;font-size:11px}
+button.active{border-color:var(--pink);color:var(--pink)}
+.footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#999;font-size:11px}
+.file{display:none}.status{margin-left:auto;color:#888}
+@media(max-width:650px){
+ .app{padding:0 7px 7px;gap:7px}
+ header{height:36px;min-height:36px}.brand{font-size:17px}.right{gap:12px;font-size:19px}
+ .selects{gap:7px;padding:3px 2px 0}select{padding:9px 8px;font-size:11px}
+ .wave{height:70px;min-height:55px;padding:0 12px}
+ .main{grid-template-columns:118px 1fr;gap:7px}
+ .effects{padding:7px 9px}.effect label{font-size:9px;margin-bottom:1px}
+ .eq{padding:7px 5px 5px}
+ .toolbar{top:5px;right:5px}.toolbar button{padding:4px 6px;font-size:9px}
+ .footer{font-size:9px}
+}
+@media(orientation:portrait) and (max-width:700px){
+ body:before{content:"Xoay ngang iPhone để sử dụng FXSound Mobile";position:fixed;z-index:9;inset:0;background:#171717;color:#ff315b;display:grid;place-items:center;text-align:center;padding:30px;font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">▥ FXSound</div><div class="hamb">☰</div><div class="right"><span>♡</span><span id="power">⏻</span><span>⛶</span><span>—</span><span>×</span></div></header>
+<div class="selects">
+<select id="preset"><option value="custom">Custom *</option><option value="cx5">cx5 fake *</option><option value="warm">Warm & Spacious</option><option value="vocal">Clear Vocal</option><option value="bass">Deep Bass</option><option value="flat">Flat</option></select>
+<select id="device"><option>Headphones (XM-5 series Stereo)</option><option>iPhone Speaker</option><option>Bluetooth Audio</option></select>
+</div>
+<div class="wave"><div class="bars" id="bars"></div></div>
+<div class="main">
+<aside class="effects">
+<div class="effect"><label>Độ trong trẻo <b id="v0">6</b></label><input data-i="0" type="range" min="0" max="10" value="6"></div>
+<div class="effect"><label>Âm thanh môi trường <b id="v1">7</b></label><input data-i="1" type="range" min="0" max="10" value="7"></div>
+<div class="effect"><label>Âm thanh vòm <b id="v2">5</b></label><input data-i="2" type="range" min="0" max="10" value="5"></div>
+<div class="effect"><label>Âm tăng cường <b id="v3">6</b></label><input data-i="3" type="range" min="0" max="10" value="6"></div>
+<div class="effect"><label>Tăng âm trầm <b id="v4">4</b></label><input data-i="4" type="range" min="0" max="10" value="4"></div>
+</aside>
+<section class="eq">
+<div class="toolbar"><button id="flat">RESET</button><button id="play">▶ DEMO</button><button id="load">CHỌN NHẠC</button></div>
+<svg id="chart" viewBox="0 0 900 260" preserveAspectRatio="none" aria-label="Equalizer 15 bands">
+<defs><linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff315b" stop-opacity=".28"/><stop offset="1" stop-color="#ff315b" stop-opacity="0"/></linearGradient></defs>
+<g id="grid"></g><path id="area" class="fill"></path><path id="line" class="curve"></path><g id="points"></g><g id="labels"></g>
+</svg>
+</section>
+</div>
+<div class="footer"><span>PRESET ENGINE</span><span>•</span><span>15-BAND EQUALIZER</span><span class="status" id="status">Chưa có nguồn âm thanh trong app</span></div>
+<input class="file" id="file" type="file" accept="audio/*">
+<audio id="audio" playsinline></audio>
+</div>
+<script>
+const freqs=["25","40","63","100","160","250","400","630","1k","1.6k","2.5k","4k","6.3k","10k","16k"];
+let vals=[-12,-8,-5,-2,2,4,3,1,-2,-5,-9,-11,-7,-1,4],ctx,src,filters=[],enabled=true;
+const svgNS="http://www.w3.org/2000/svg", chart=document.querySelector("#chart");
+const grid=document.querySelector("#grid"),points=document.querySelector("#points"),labels=document.querySelector("#labels");
+const X=i=>42+i*(816/14),Y=v=>210-(v+12)*(150/18);
+function el(tag,attrs,parent){let n=document.createElementNS(svgNS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));parent.appendChild(n);return n}
+for(let i=0;i<15;i++){el("line",{x1:X(i),x2:X(i),y1:24,y2:218,class:"gridline"},grid);let t=el("text",{x:X(i),y:238,class:"bandlabel"},labels);t.textContent=freqs[i];let hz=el("text",{x:X(i),y:250,class:"bandlabel"},labels);hz.textContent="Hz"}
+function draw(){let d=vals.map((v,i)=>(i?"L":"M")+X(i)+" "+Y(v)).join(" ");document.querySelector("#line").setAttribute("d",d);document.querySelector("#area").setAttribute("d",d+` L ${X(14)} 218 L ${X(0)} 218 Z`);points.innerHTML="";labels.querySelectorAll(".db").forEach(x=>x.remove());vals.forEach((v,i)=>{el("circle",{cx:X(i),cy:Y(v),r:6,class:"dot", "data-i":i},points);let t=el("text",{x:X(i),y:Y(v)-12,class:"db"},labels);t.textContent=(v>0?"+":"")+v})}
+function setVal(i,v){vals[i]=Math.max(-12,Math.min(6,Math.round(v)));draw();if(filters[i])filters[i].gain=vals[i];document.querySelector("#preset").value="custom"}
+draw();
+let drag=null;
+chart.addEventListener("pointerdown",e=>{let p=chart.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(chart.getScreenCTM().inverse());let i=Math.round((p.x-42)/(816/14));if(i>=0&&i<15){drag=i;chart.setPointerCapture(e.pointerId);setVal(i,((210-p.y)*18/150)-12)}});
+chart.addEventListener("pointermove",e=>{if(drag===null)return;let p=chart.createSVGPoint();p.x=e.clientX;p.y=e.clientY;p=p.matrixTransform(chart.getScreenCTM().inverse());setVal(drag,((210-p.y)*18/150)-12)});
+chart.addEventListener("pointerup",()=>drag=null);chart.addEventListener("pointercancel",()=>drag=null);
+const presets={cx5:[-12,-8,-5,-2,2,4,3,1,-2,-5,-9,-11,-7,-1,4],warm:[-2,1,3,3,2,1,0,1,2,2,1,0,1,2,2],vocal:[-3,-2,-1,0,2,3,3,2,1,2,3,2,1,0,-1],bass:[5,5,4,3,1,0,-1,-2,-2,-1,0,1,1,0,-1],flat:Array(15).fill(0)};
+document.querySelector("#preset").addEventListener("change",e=>{if(presets[e.target.value]){vals=[...presets[e.target.value]];draw();filters.forEach((f,i)=>f.gain=vals[i])}});
+document.querySelector("#flat").onclick=()=>{vals=Array(15).fill(0);draw();filters.forEach(f=>f.gain=0);document.querySelector("#preset").value="flat"};
+document.querySelectorAll(".effect input").forEach(inp=>inp.addEventListener("input",()=>{document.querySelector("#v"+inp.dataset.i).textContent=inp.value;if(ctx){let n=+inp.dataset.i; if(n===0)filters[14].gain=Number(inp.value)-5;if(n===4)filters[0].gain=Number(inp.value)-5}}));
+for(let i=0;i<90;i++){let b=document.createElement("i");b.className="bar";b.style.height=(3+Math.abs(Math.sin(i*.47)*24+Math.sin(i*.13)*13))+"px";document.querySelector("#bars").appendChild(b)}
+const audio=document.querySelector("#audio"),file=document.querySelector("#file");
+document.querySelector("#load").onclick=()=>file.click();
+file.onchange=()=>{if(!file.files[0])return;audio.src=URL.createObjectURL(file.files[0]);document.querySelector("#status").textContent="Đã chọn: "+file.files[0].name;setupAudio();audio.play().catch(()=>{})};
+function setupAudio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();src=ctx.createMediaElementSource(audio);let prev=src;for(let i=0;i<15;i++){let f=ctx.createBiquadFilter();f.type=i===0?"lowshelf":i===14?"highshelf":"peaking";f.frequency.value=[25,40,63,100,160,250,400,630,1000,1600,2500,4000,6300,10000,16000][i];f.Q.value=1;f.gain.value=vals[i];filters.push(f);prev.connect(f);prev=f}prev.connect(ctx.destination)}ctx.resume()}
+document.querySelector("#play").onclick=()=>{if(!audio.src){document.querySelector("#status").textContent="Chọn một file âm thanh để nghe thử EQ";return}if(audio.paused)audio.play();else audio.pause()};
+document.querySelector("#power").onclick=()=>{enabled=!enabled;filters.forEach((f,i)=>f.gain=enabled?vals[i]:0);document.querySelector("#power").style.opacity=enabled?1:.4};
+</script>
+</body></html>
